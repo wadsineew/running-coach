@@ -45,7 +45,7 @@ def build_prompt(blob, today):
             races.append({**r, "days_left": left})
     return (
         PERSONA.format(coach_name=p["coach_name"], runner_name=p["runner_name"])
-        + f"\n\nวันนี้: {today.isoformat()} ({today.strftime('%A')})\n"
+        + "\n\nวันนี้: " + today.isoformat() + " = วัน" + ("จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์","อาทิตย์")[today.weekday()] + " (ตัวย่อในตารางคือ " + ("จ.","อ.","พ.","พฤ.","ศ.","ส.","อา.")[today.weekday()] + ")\nปฏิทินสัปดาห์นี้: " + ", ".join(a + "=" + (today - dt.timedelta(days=today.weekday()) + dt.timedelta(days=i)).isoformat() for i, a in enumerate(("จ.","อ.","พ.","พฤ.","ศ.","ส.","อา."))) + "\n(หมายเหตุ: จ.=จันทร์ อ.=อังคาร พ.=พุธ พฤ.=พฤหัสบดี ศ.=ศุกร์ ส.=เสาร์ อา.=อาทิตย์ — ต้องหาบรรทัดของวันนี้ให้ตรงตามตัวย่อนี้เท่านั้น)\n"
         + "\n## ตารางวิ่งสัปดาห์นี้จากโค้ช (ข้อความดิบ)\n" + (blob["plan_text"] or "(ยังไม่ได้ใส่)")
         + "\n\n## งานแข่ง/เป้าหมาย\n" + json.dumps(races, ensure_ascii=False)
         + "\n\n## บันทึกจากนักวิ่ง\n" + (blob["notes"] or "(ไม่มี)")
