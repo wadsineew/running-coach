@@ -1,5 +1,5 @@
 """โค้ช AI: ส่งข้อมูลให้ Gemini (ฟรี) วิเคราะห์ แล้วได้ผลเป็น JSON ภาษาไทย"""
-import json, os, urllib.request, urllib.error, datetime as dt
+import json, os, re, time, urllib.request, urllib.error, datetime as dt
 
 MODELS = [m for m in os.environ.get("GEMINI_MODEL", "gemini-flash-latest,gemini-flash-lite-latest").split(",") if m]
 
@@ -55,32 +55,49 @@ def build_prompt(blob, today):
         + "\n\nตอบเป็น JSON โครงสร้างนี้เท่านั้น:\n" + SCHEMA_HINT
     )
 
+def parse_json(text):
+    """อ่าน JSON จากคำตอบของ AI แบบทนทาน: ตัดรั้ว ```json, ตัดข้อความนอก { }, ลบจุลภาคเกิน"""
+    t = text.strip()
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
+    try:
+        return json.loads(t)
+    except json.JSONDecodeError:
+        pass
+    a, b = t.find("{"), t.rfind("}")
+    if a != -1 and b > a:
+        t = t[a:b + 1]
+    t = re.sub(r",\s*([}\]])", r"\1", t)
+    return json.loads(t)
+
 def call(model, prompt, key):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8}}
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.6, "maxOutputTokens": 8192}}
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "x-goog-api-key": key})
     with urllib.request.urlopen(req, timeout=120) as r:
         res = json.loads(r.read())
     text = res["candidates"][0]["content"]["parts"][0]["text"]
-    return json.loads(text)
+    return parse_json(text)
 
 def analyze(blob, today):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         return {"error": "ยังไม่ได้ตั้งค่า GEMINI_API_KEY"}
     prompt = build_prompt(blob, today)
-    last = ""
+    errors = []
     for m in MODELS:
-        try:
-            out = call(m, prompt, key)
-            out["model"] = m
-            out["generated_at"] = dt.datetime.utcnow().isoformat() + "Z"
-            return out
-        except urllib.error.HTTPError as e:
-            last = f"{m}: HTTP {e.code} {e.read()[:200]!r}"
-        except Exception as e:
-            last = f"{m}: {type(e).__name__} {str(e)[:150]}"
-        print("coach error:", last)
-    return {"error": "โค้ชเรียก AI ไม่สำเร็จ: " + last}
+        for attempt in (1, 2):
+            try:
+                out = call(m, prompt, key)
+                out["model"] = m
+                out["generated_at"] = dt.datetime.utcnow().isoformat() + "Z"
+                return out
+            except urllib.error.HTTPError as e:
+                msg = f"{m}: HTTP {e.code} {e.read()[:150]!r}"
+            except Exception as e:
+                msg = f"{m}: {type(e).__name__} {str(e)[:120]}"
+            print("coach error:", msg)
+            errors.append(msg)
+            time.sleep(4)
+    return {"error": "โค้ชเรียก AI ไม่สำเร็จ: " + " | ".join(errors[-3:])}
