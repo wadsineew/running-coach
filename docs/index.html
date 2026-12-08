@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>โค้ชวิ่งประจำวัน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f5f1;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e8e6df;--line:#d9d6cc;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#6a4ce2;
+  --good:#0b7a1f;--warn:#9a6700;--bad:#c62828;--good-bg:#e3f4e6;--warn-bg:#fff2d0;--bad-bg:#fde5e5;
+  --band:rgba(37,125,224,.12);
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --bg:#121212;--surface:#1c1c1c;--ink:#efefef;--ink2:#a0a0a0;--grid:#2c2c2c;--line:#3a3a3a;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#9887ef;
+  --good:#5fd47a;--warn:#e9b949;--bad:#ff7b7b;--good-bg:#12301a;--warn-bg:#33290a;--bad-bg:#3a1616;
+  --band:rgba(51,140,237,.18);
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 60px}
+h1,h2,h3{margin:0;line-height:1.25}
+h2{font-size:1.15rem;margin:28px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.muted{color:var(--ink2);font-size:.9rem}
+#lock{max-width:380px;margin:18vh auto;text-align:center}
+#lock input{width:100%;padding:12px;font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:12px 0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px}
+button.primary{background:var(--s1);border-color:var(--s1);color:#fff;width:100%}
+button.on{background:var(--ink);color:var(--bg)}
+.hdr{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin:4px 0 14px}
+.badge{display:inline-flex;gap:6px;align-items:center;padding:4px 12px;border-radius:99px;font-weight:700;font-size:.95rem}
+.go{background:var(--good-bg);color:var(--good)}.easy{background:var(--warn-bg);color:var(--warn)}.rest{background:var(--bad-bg);color:var(--bad)}
+.coach{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:start}
+@media(max-width:560px){.coach{grid-template-columns:1fr}}
+.ring{text-align:center}
+.ring .n{font-size:1.9rem;font-weight:700}
+.say{font-size:1.25rem;font-weight:700;margin:2px 0 8px}
+.box{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px}
+.box b{display:block;font-size:.85rem;color:var(--ink2);font-weight:500}
+ul.tips{margin:8px 0 0;padding-left:20px}
+.race{display:flex;gap:14px;align-items:center}
+.race .d{min-width:74px;text-align:center}
+.race .d .big{font-size:2.4rem;font-weight:700;line-height:1}
+.pri{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--grid)}
+.pri.A{background:var(--s2);color:#fff}
+.tile .v{font-size:1.7rem;font-weight:700;line-height:1.1}
+.tile .l{color:var(--ink2);font-size:.85rem}
+.tile .dl{font-size:.82rem;margin-top:2px}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chart{position:relative}
+.chart svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.axis text{fill:var(--ink2);font-size:15px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;margin:2px 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:.82rem;display:none;z-index:9;max-width:230px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+.scroll{overflow-x:auto}
+pre{white-space:pre-wrap;font:inherit;margin:0}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:10px 12px;margin:10px 0}
+details summary{cursor:pointer;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div id="lock" class="card">
+  <h1>🏃 โค้ชวิ่งประจำวัน</h1>
+  <p class="muted">ข้อมูลสุขภาพถูกเข้ารหัสไว้ ใส่รหัสผ่านเพื่อเปิดดู</p>
+  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
+  <button class="primary" id="go">เปิดดู</button>
+  <p id="lockmsg" class="muted"></p>
+</div>
+<main id="app" hidden></main>
+<div id="tip"></div>
+
+<script>
+const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=iso=>{const d=new Date(iso+'T00:00:00');return d.getDate()+' '+TH_M[d.getMonth()]};
+const num=(v,dp=0)=>v==null||isNaN(v)?'–':(+v).toFixed(dp);
+const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let DATA=null,RANGE=14;
+
+async function decrypt(blob,pw){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(blob.salt),iterations:blob.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.iv)},key,b64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function unlock(pw){
+  $('#lockmsg').textContent='กำลังถอดรหัส…';
+  try{
+    const r=await fetch('data.enc.json?'+Date.now());
+    if(!r.ok)throw new Error('ยังไม่มีไฟล์ข้อมูล รอให้ระบบรันครั้งแรกก่อน');
+    DATA=await decrypt(await r.json(),pw);
+    try{localStorage.setItem('rc_pw',pw)}catch(e){}
+    $('#lock').hidden=true;$('#app').hidden=false;render();
+  }catch(e){
+    $('#lockmsg').textContent=e.name==='OperationError'?'รหัสผ่านไม่ถูกต้อง':'เปิดไม่ได้: '+e.message;
+    try{localStorage.removeItem('rc_pw')}catch(_){}
+  }
+}
+$('#go').onclick=()=>unlock($('#pw').value);
+$('#pw').addEventListener('keydown',e=>e.key==='Enter'&&unlock($('#pw').value));
+try{const p=localStorage.getItem('rc_pw');if(p)unlock(p)}catch(e){}
+
+/* ---------- tooltip ---------- */
+const tip=$('#tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.display='none'}
+
+/* ---------- chart engine (SVG) ---------- */
+const W=640,H=240,PL=42,PR=10,PT=12,PB=30;
+function scaleY(min,max){return v=>PT+(H-PT-PB)*(1-(v-min)/(max-min||1))}
+function niceTicks(min,max,n=4){const out=[];for(let i=0;i<=n;i++)out.push(min+(max-min)*i/n);return out}
+function frame(el,labels,yMin,yMax,fmtY,body,hover){
+  const n=labels.length,step=(W-PL-PR)/n;
+  const y=scaleY(yMin,yMax);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟ"><g class="axis">`;
+  niceTicks(yMin,yMax).forEach(t=>{s+=`<line x1="${PL}" x2="${W-PR}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${PL-6}" y="${y(t)+4}" text-anchor="end">${fmtY(t)}</text>`});
+  const every=Math.ceil(n/7);
+  labels.forEach((l,i)=>{if(i%every===0||i===n-1)s+=`<text x="${PL+step*(i+.5)}" y="${H-8}" text-anchor="middle">${l}</text>`});
+  s+=`</g>${body(step,y)}<line id="cx" y1="${PT}" y2="${H-PB}" stroke="var(--ink2)" stroke-dasharray="3 3" style="display:none"/><rect x="${PL}" y="${PT}" width="${W-PL-PR}" height="${H-PT-PB}" fill="transparent" class="hit"/></svg>`;
+  el.innerHTML=s;
+  const svg=el.querySelector('svg'),hit=svg.querySelector('.hit'),cx=svg.querySelector('#cx');
+  const move=e=>{const r=svg.getBoundingClientRect();const px=(e.clientX-r.left)*W/r.width;let i=Math.floor((px-PL)/step);i=Math.max(0,Math.min(n-1,i));
+    const x=PL+step*(i+.5);cx.setAttribute('x1',x);cx.setAttribute('x2',x);cx.style.display='';showTip(e,hover(i))};
+  hit.addEventListener('mousemove',move);hit.addEventListener('touchmove',e=>move(e.touches[0]),{passive:true});
+  hit.addEventListener('mouseleave',()=>{cx.style.display='none';hideTip()});
+}
+function legend(items){return `<div class="legend">${items.map(i=>`<span><i style="background:${i[1]}"></i>${esc(i[0])}</span>`).join('')}</div>`}
+
+function lineChart(el,rows,series,o={}){
+  const labels=rows.map(r=>fd(r.date));
+  const all=series.flatMap(s=>rows.map(r=>r[s.key])).concat(o.band?rows.flatMap(r=>[r[o.band[0]],r[o.band[1]]]):[]).filter(v=>v!=null);
+  if(!all.length){el.innerHTML='<p class="muted">ยังไม่มีข้อมูล</p>';return}
+  let lo=o.min??Math.floor(Math.min(...all)-2),hi=o.max??Math.ceil(Math.max(...all)+2);
+  frame(el,labels,lo,hi,t=>Math.round(t),(step,y)=>{
+    let s='';
+    if(o.band){const hi_=rows.map(r=>r[o.band[1]]),lo_=rows.map(r=>r[o.band[0]]);const bl=avg(lo_),bh=avg(hi_);
+      if(bl!=null&&bh!=null)s+=`<rect x="${PL}" y="${y(bh)}" width="${W-PL-PR}" height="${y(bl)-y(bh)}" fill="var(--band)"/>`}
+    series.forEach(se=>{
+      let d='',pen=false;
+      rows.forEach((r,i)=>{const v=r[se.key];if(v==null){pen=false;return}d+=(pen?'L':'M')+(PL+step*(i+.5))+' '+y(v);pen=true});
+      s+=`<path d="${d}" fill="none" stroke="var(--${se.c})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${se.dash?'stroke-dasharray="5 4"':''}/>`;
+      rows.forEach((r,i)=>{const v=r[se.key];if(v!=null)s+=`<circle cx="${PL+step*(i+.5)}" cy="${y(v)}" r="${rows.length>20?2.5:4}" fill="var(--${se.c})" stroke="var(--surface)" stroke-width="2"/>`});
+    });return s},
+    i=>`<b>${labels[i]}</b><br>`+series.map(se=>`${se.name}: ${num(rows[i][se.key],se.dp||0)}`).join('<br>'));
+}
+function stackChart(el,rows,segs,unit){
+  const labels=rows.map(r=>fd(r.date));
+  const tot=rows.map(r=>segs.reduce((s,g)=>s+(r[g.key]||0),0));
+  const hi=Math.ceil(Math.max(...tot,1)+.5);
+  frame(el,labels,0,hi,t=>t.toFixed(0),(step,y)=>{
+    let s='';const bw=Math.max(4,Math.min(26,step*.62));
+    rows.forEach((r,i)=>{let acc=0;const x=PL+step*(i+.5)-bw/2;
+      segs.forEach((g,k)=>{const v=r[g.key]||0;if(!v)return;const y0=y(acc),y1=y(acc+v);acc+=v;
+        s+=`<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(0,y0-y1-2)}" fill="var(--${g.c})" rx="${k===segs.length-1?3:0}"/>`})});
+    return s},
+    i=>`<b>${labels[i]}</b><br>`+segs.map(g=>`${g.name}: ${num(rows[i][g.key],1)} ชม.`).join('<br>')+`<br>รวม: ${num(tot[i],1)} ชม.`+(rows[i].sleep_score!=null?`<br>คะแนนนอน: ${rows[i].sleep_score}`:''));
+}
+function barChart(el,labels,vals,c,unitFmt,extra){
+  const hi=Math.max(...vals,1)*1.15;
+  frame(el,labels,0,hi,t=>Math.round(t),(step,y)=>{
+    const bw=Math.max(6,Math.min(34,step*.6));
+    return vals.map((v,i)=>`<rect x="${PL+step*(i+.5)-bw/2}" y="${y(v)}" width="${bw}" height="${Math.max(0,y(0)-y(v))}" fill="var(--${c})" rx="3"/>`+(vals.length<=10?`<text x="${PL+step*(i+.5)}" y="${y(v)-4}" text-anchor="middle" style="fill:var(--ink);font-size:14px">${Math.round(v)}</text>`:'')).join('')},
+    i=>`<b>${labels[i]}</b><br>${unitFmt(vals[i])}`+(extra?'<br>'+extra[i]:''));
+}
+
+/* ---------- helpers ---------- */
+function mondayOf(d){const x=new Date(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);x.setHours(0,0,0,0);return x}
+function isoLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmtPace(p){if(!p)return '–';const m=Math.floor(p),s=Math.round((p-m)*60);return m+':'+String(s).padStart(2,'0')}
+function fmtDur(min){const h=Math.floor(min/60),m=Math.round(min%60);return h?`${h}:${String(m).padStart(2,'0')} ชม.`:`${m} นาที`}
+function delta(cur,base,higherBetter,unit='',dp=0){
+  if(cur==null||base==null)return '<span class="muted">–</span>';
+  const d=cur-base;if(Math.abs(d)<(dp?0.05:0.5))return `<span class="muted">เท่าค่าเฉลี่ย 7 วัน</span>`;
+  const good=higherBetter===null?null:(d>0)===higherBetter;
+  const col=good===null?'var(--ink2)':good?'var(--good)':'var(--bad)';
+  return `<span style="color:${col}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(dp)}${unit} จากเฉลี่ย 7 วัน</span>`;
+}
+const VERDICT={go:['✔','ลุยตามตารางได้'],easy:['〜','ลดความหนักหน่อย'],rest:['■','พักก่อนนะ']};
+
+/* ---------- render ---------- */
+function render(){
+  const D=DATA,P=D.profile||{},C=D.coach||{};
+  const days=D.days,last=days[days.length-1]||{};
+  const today=new Date();today.setHours(0,0,0,0);
+  const upd=new Date(D.updated);
+  const runner=P.runner_name||'นักวิ่ง';
+  let h=`<div class="hdr"><div><h1>${esc(P.coach_emoji||'🏃')} ${esc(P.coach_name||'โค้ช')} ของ${esc(runner)}</h1>
+   <div class="muted">อัปเดตล่าสุด ${upd.getDate()} ${TH_M[upd.getMonth()]} ${String(upd.getHours()).padStart(2,'0')}:${String(upd.getMinutes()).padStart(2,'0')} · ข้อมูล Garmin ล่าสุด ${last.date?fd(last.date):'–'}</div></div>
+   <button id="lockbtn">ล็อกหน้าจอ</button></div>`;
+  if(D.garmin_error)h+=`<div class="err">⚠️ ดึงข้อมูลจาก Garmin ไม่สำเร็จรอบล่าสุด (${esc(D.garmin_error)}) — กำลังแสดงข้อมูลเดิม ดูวิธีแก้ในคู่มือหัวข้อ "แก้ปัญหา"</div>`;
+
+  // coach
+  if(C.error){h+=`<div class="err">🤖 ${esc(C.error)}</div>`}
+  else if(C.headline){
+    const v=VERDICT[C.verdict]||VERDICT.easy,sc=Math.max(0,Math.min(100,+C.readiness_score||0)),R=44,Cc=2*Math.PI*R;
+    const col=C.verdict==='go'?'var(--good)':C.verdict==='rest'?'var(--bad)':'var(--warn)';
+    h+=`<section class="card coach"><div class="ring"><svg viewBox="0 0 110 110" width="110" role="img" aria-label="คะแนนความพร้อม ${sc} จาก 100"><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--grid)" stroke-width="10"/>
+     <circle cx="55" cy="55" r="${R}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${Cc*sc/100} ${Cc}" transform="rotate(-90 55 55)"/>
+     <text x="55" y="62" text-anchor="middle" style="font-size:28px;font-weight:700;fill:var(--ink)">${sc}</text></svg><div class="muted">ความพร้อมวันนี้</div></div>
+     <div><div class="say">${esc(C.headline)}</div>
+     <span class="badge ${esc(C.verdict||'easy')}">${v[0]} ${v[1]}</span> <span class="muted">${esc(C.verdict_text||'')}</span>
+     <div class="box"><b>ตารางวันนี้</b>${esc(C.today_workout?.planned||'–')}<br><b style="margin-top:6px">คำแนะนำจากโค้ช</b>${esc(C.today_workout?.advice||'–')}</div>
+     ${(C.tips||[]).length?`<ul class="tips">${C.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+     ${(C.questions||[]).length?`<div class="box"><b>โค้ชอยากรู้ 🤔 (ตอบได้ในไฟล์ notes.txt)</b><ul class="tips">${C.questions.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+     <p style="margin:10px 0 0">${esc(C.fun_line||'')}</p></div></section>`;
+  } else h+=`<div class="card muted">ยังไม่มีผลวิเคราะห์จากโค้ช รอระบบรันรอบถัดไป</div>`;
+
+  // races
+  const races=(D.races||[]).map(r=>({...r,left:Math.round((new Date(r.date+'T00:00:00')-today)/864e5)})).filter(r=>r.left>=0).sort((a,b)=>a.left-b.left);
+  h+=`<h2>🏁 นับถอยหลังงานวิ่ง</h2>`;
+  if(!races.length)h+=`<div class="card muted">ยังไม่มีงานแข่ง เพิ่มได้ในไฟล์ config/races.json</div>`;
+  else{h+=`<div class="grid g2">`+races.map(r=>{
+    const goal=r.goal_type==='time'?`เป้าหมาย ${esc(r.target_time||'–')}`+(r.target_time&&r.distance_km?` (เพซ ~${fmtPace(tsec(r.target_time)/60/r.distance_km)} /กม.)`:''):r.goal_type==='finish'?'เป้าหมาย: เข้าเส้นชัย':'วิ่งเก็บระยะ ไม่ซีเรียสเวลา';
+    return `<div class="card race"><div class="d"><div class="big">${r.left}</div><div class="muted">วัน</div></div><div><span class="pri ${esc(r.priority)}">Race ${esc(r.priority)}</span> <b>${esc(r.name)}</b><br><span class="muted">${fd(r.date)} · ${esc(r.distance_km)} กม. · อีก ${(r.left/7).toFixed(1)} สัปดาห์</span><br>${goal}${r.note?`<div class="muted">${esc(r.note)}</div>`:''}</div></div>`}).join('')+`</div>`;
+    if(C.race_note)h+=`<p class="muted" style="margin:8px 2px">💬 ${esc(C.race_note)}</p>`;}
+
+  // tiles
+  const w=days.slice(-8,-1);
+  const T=(l,v,dl,sub='')=>`<div class="card tile"><div class="l">${l}</div><div class="v">${v}</div><div class="dl">${dl}</div>${sub}</div>`;
+  h+=`<h2>📊 สภาพร่างกายล่าสุด</h2><div class="grid g3">`+
+    T('คะแนนการนอน',num(last.sleep_score),delta(last.sleep_score,avg(w.map(d=>d.sleep_score)),true))+
+    T('เวลานอน',num(last.sleep_h,1)+' <small>ชม.</small>',delta(last.sleep_h,avg(w.map(d=>d.sleep_h)),true,' ชม.',1))+
+    T('HRV เมื่อคืน',num(last.hrv)+' <small>ms</small>',last.hrv_low!=null?`<span class="muted">ช่วงปกติ ${last.hrv_low}–${last.hrv_high} · ${esc(last.hrv_status||'')}</span>`:delta(last.hrv,avg(w.map(d=>d.hrv)),true))+
+    T('ชีพจรขณะพัก',num(last.rhr)+' <small>bpm</small>',delta(last.rhr,avg(w.map(d=>d.rhr)),false))+
+    T('Body Battery ตอนตื่น',num(last.bb_wake),delta(last.bb_wake,avg(w.map(d=>d.bb_wake)),true))+
+    T('ความเครียดเฉลี่ย',num(last.stress_avg),delta(last.stress_avg,avg(w.map(d=>d.stress_avg)),false))+
+    T('Training Readiness',num(last.readiness),`<span class="muted">${esc(last.readiness_level||'')}${last.recovery_h?` · พักอีก ${last.recovery_h} ชม.`:''}</span>`)+
+    T('VO₂max',num(D.fitness?.vo2max,0),`<span class="muted">${esc(D.fitness?.training_status||'')}</span>`)+`</div>`;
+
+  // charts
+  h+=`<h2>📈 แนวโน้ม</h2><div class="ctrl" id="rng">${[7,14,28,56].map(n=>`<button data-n="${n}" class="${n===RANGE?'on':''}">${n} วัน</button>`).join('')}</div><div class="grid g2" style="margin-top:10px">
+   <section class="card"><h3>😴 การนอน</h3>${legend([['หลับลึก','var(--s5)'],['REM','var(--s1)'],['หลับเบา','var(--s3)'],['ตื่น','var(--s4)']])}<div class="chart" id="c-sleep"></div>${say(C.sleep)}</section>
+   <section class="card"><h3>💓 HRV (แถบฟ้า = ช่วงปกติของคุณ)</h3>${legend([['HRV เมื่อคืน','var(--s1)'],['เฉลี่ย 7 วัน','var(--s2)']])}<div class="chart" id="c-hrv"></div>${say(C.recovery)}</section>
+   <section class="card"><h3>😤 ความเครียด</h3>${legend([['เฉลี่ยทั้งวัน','var(--s2)']])}<div class="chart" id="c-stress"></div>${say(C.stress)}</section>
+   <section class="card"><h3>🔋 Body Battery</h3>${legend([['ตอนตื่น','var(--s3)'],['สูงสุดของวัน','var(--s1)']])}<div class="chart" id="c-bb"></div></section>
+   <section class="card"><h3>❤️ ชีพจรขณะพัก</h3><div class="chart" id="c-rhr"></div></section>
+   <section class="card"><h3>🏃 ระยะวิ่งรายสัปดาห์ (กม.)</h3><div class="chart" id="c-wk"></div>${say(C.training_load)}</section></div>`;
+
+  // plan + activities
+  h+=`<h2>🗓️ ตารางจากโค้ช vs ที่วิ่งจริง</h2><div class="grid g2"><section class="card"><h3>ตารางสัปดาห์นี้</h3><pre style="margin-top:8px">${esc(D.plan_text||'ยังไม่ได้ใส่')}</pre></section>
+   <section class="card"><h3>โค้ชสรุป</h3><p>${esc(C.plan_vs_actual||'–')}</p></section></div>`;
+  const runs=[...D.activities].reverse().slice(0,12);
+  h+=`<h2>👟 กิจกรรมล่าสุด</h2><div class="card scroll"><table><thead><tr><th>วันที่</th><th>กิจกรรม</th><th>ระยะ</th><th>เวลา</th><th>เพซ</th><th>HR เฉลี่ย</th><th>TE</th><th>โหลด</th></tr></thead><tbody>`+
+    (runs.map(a=>`<tr><td>${fd((a.start||'').slice(0,10))}</td><td>${esc(a.name||a.type)}</td><td>${num(a.km,1)}</td><td>${fmtDur(a.min||0)}</td><td>${fmtPace(a.pace_min_km)}</td><td>${num(a.avg_hr)}</td><td>${num(a.te_aerobic,1)}</td><td>${num(a.load)}</td></tr>`).join('')||'<tr><td colspan=8>ยังไม่มีกิจกรรม</td></tr>')+`</tbody></table></div>`;
+
+  // table view
+  h+=`<h2>🧾 ตารางข้อมูลรายวัน</h2><details class="card"><summary>แสดงตัวเลขทั้งหมด (สำหรับอ่านแบบละเอียด)</summary><div class="scroll" style="margin-top:8px"><table><thead><tr><th>วันที่</th><th>นอน(ชม.)</th><th>คะแนนนอน</th><th>HRV</th><th>RHR</th><th>เครียด</th><th>BB ตื่น</th><th>Readiness</th><th>ก้าว</th></tr></thead><tbody>`+
+    [...days].reverse().slice(0,30).map(d=>`<tr><td>${fd(d.date)}</td><td>${num(d.sleep_h,1)}</td><td>${num(d.sleep_score)}</td><td>${num(d.hrv)}</td><td>${num(d.rhr)}</td><td>${num(d.stress_avg)}</td><td>${num(d.bb_wake)}</td><td>${num(d.readiness)}</td><td>${num(d.steps)}</td></tr>`).join('')+`</tbody></table></div></details>
+   <p class="muted" style="margin-top:20px">โค้ชนี้เป็น AI ช่วยแนะนำจากข้อมูลนาฬิกา ไม่ใช่คำแนะนำทางการแพทย์ ถ้าเจ็บหรือรู้สึกผิดปกติให้ฟังร่างกายและปรึกษาแพทย์/โค้ชตัวจริงก่อนเสมอ</p>`;
+  $('#app').innerHTML=h;
+  $('#lockbtn').onclick=()=>{try{localStorage.removeItem('rc_pw')}catch(e){}location.reload()};
+  $('#rng').onclick=e=>{const n=e.target.dataset?.n;if(n){RANGE=+n;document.querySelectorAll('#rng button').forEach(b=>b.classList.toggle('on',b.dataset.n==n));charts()}};
+  charts();
+}
+function tsec(t){const p=String(t).split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+(p[1]||0)}
+function say(t){return t?`<p style="margin:10px 0 0">${esc(t)}</p>`:''}
+function charts(){
+  const rows=DATA.days.slice(-RANGE);
+  stackChart($('#c-sleep'),rows,[{key:'deep_h',name:'หลับลึก',c:'s5'},{key:'rem_h',name:'REM',c:'s1'},{key:'light_h',name:'หลับเบา',c:'s3'},{key:'awake_h',name:'ตื่น',c:'s4'}]);
+  lineChart($('#c-hrv'),rows,[{key:'hrv',name:'HRV',c:'s1'},{key:'hrv_weekly',name:'เฉลี่ย 7 วัน',c:'s2',dash:1}],{band:['hrv_low','hrv_high']});
+  lineChart($('#c-stress'),rows,[{key:'stress_avg',name:'เครียดเฉลี่ย',c:'s2'}],{min:0,max:100});
+  lineChart($('#c-bb'),rows,[{key:'bb_wake',name:'ตอนตื่น',c:'s3'},{key:'bb_high',name:'สูงสุด',c:'s1'}],{min:0,max:100});
+  lineChart($('#c-rhr'),rows,[{key:'rhr',name:'RHR',c:'s2'}]);
+  // weekly km, last 8 weeks
+  const m0=mondayOf(new Date());const wk=[];
+  for(let i=7;i>=0;i--){const s=new Date(m0);s.setDate(s.getDate()-7*i);wk.push({s,km:0,n:0})}
+  DATA.activities.filter(a=>/run/i.test(a.type||'')).forEach(a=>{const d=new Date((a.start||'').slice(0,10)+'T00:00:00');const w=wk.find(x=>d>=x.s&&d<new Date(+x.s+7*864e5));if(w){w.km+=a.km||0;w.n++}});
+  barChart($('#c-wk'),wk.map(w=>fd(isoLocal(w.s))),wk.map(w=>w.km),'s1',v=>num(v,1)+' กม.',wk.map(w=>w.n+' ครั้ง'));
+}
+</script>
+</body>
+</html>

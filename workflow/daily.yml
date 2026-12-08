@@ -1,0 +1,40 @@
+name: daily-coach
+
+on:
+  schedule:
+    - cron: "45 23 * * *"   # 06:45 เวลาไทย
+    - cron: "0 2 * * *"     # 09:00 เวลาไทย (เผื่อนาฬิกาซิงก์ช้า)
+  workflow_dispatch:         # กดรันเองได้จากแท็บ Actions
+  push:
+    paths: ["config/**"]     # แก้ตารางวิ่ง/งานแข่ง/โน้ต แล้วโค้ชวิเคราะห์ใหม่ทันที
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coach
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: ดึงข้อมูล Garmin + ให้โค้ชวิเคราะห์
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          GARMIN_TOKENS: ${{ secrets.GARMIN_TOKENS }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
+        run: python scripts/run.py
+      - name: บันทึกผล
+        run: |
+          git config user.name "coach-bot"
+          git config user.email "coach-bot@users.noreply.github.com"
+          git add docs/data.enc.json
+          git diff --cached --quiet || (git commit -m "อัปเดตข้อมูลโค้ช" && git pull --rebase && git push)

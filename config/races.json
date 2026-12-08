@@ -1,0 +1,20 @@
+[
+  {
+    "name": "ตัวอย่าง: งานวิ่งฮาล์ฟมาราธอน (ลบหรือแก้ได้เลย)",
+    "date": "2027-02-15",
+    "distance_km": 21.1,
+    "priority": "A",
+    "goal_type": "time",
+    "target_time": "1:50:00",
+    "note": "Race A อยากทำเวลา"
+  },
+  {
+    "name": "ตัวอย่าง: วิ่งมินิมาราธอนสนุกๆ",
+    "date": "2027-01-10",
+    "distance_km": 10,
+    "priority": "C",
+    "goal_type": "distance_only",
+    "target_time": "",
+    "note": "วิ่งเก็บระยะ ไม่ซีเรียสเวลา"
+  }
+]
